@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="kk"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1"><title>Aru</title>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:Manrope,system-ui,sans-serif;background:#07060f;display:flex;justify-content:center;user-select:none;color:#fff}
+#game{width:100%;max-width:430px;height:100vh;height:100dvh;min-height:600px;display:flex;flex-direction:column;position:relative;overflow:hidden}
+#room{position:absolute;inset:0;width:100%;height:100%;transition:filter .6s}
+#game.night #room,#game.night #stage svg{filter:brightness(.4) saturate(.7)}
+header,#bars,#stage,nav{position:relative}
+header{display:flex;justify-content:space-between;align-items:center;padding:14px 14px 10px;gap:8px}
+.glass{background:#ffffff14;border:1px solid #ffffff26;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.pill{border-radius:30px;padding:8px 14px;font-weight:800;font-size:13px}
+#coins{color:#ffd66b}
+#lang{color:#fff;font:800 12px inherit;border-radius:30px;padding:8px 12px;cursor:pointer}
+#bars{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:0 14px}
+.bar{border-radius:14px;padding:8px;font-size:11px;font-weight:600;text-align:center}
+.track{height:5px;background:#ffffff22;border-radius:4px;margin-top:6px;overflow:hidden}
+.fill{height:100%;transition:width .4s,background .4s}
+#stage{flex:1;display:flex;align-items:flex-end;justify-content:center;min-height:0}
+#pet{height:100%;width:100%;cursor:pointer}
+#body{transform-origin:150px 440px;animation:breathe 3.2s ease-in-out infinite}
+@keyframes breathe{50%{transform:scaleY(1.012)}}
+#pet.jump #all{animation:jump .5s}
+@keyframes jump{40%{transform:translateY(-22px)}}
+#pet.dance #all{transform-origin:150px 440px;animation:dance .6s ease-in-out 8}
+@keyframes dance{25%{transform:translateY(-16px) rotate(-6deg)}75%{transform:translateY(-16px) rotate(6deg)}}
+#tail{transform-origin:185px 310px;animation:wag 2s ease-in-out infinite alternate}
+@keyframes wag{to{transform:rotate(9deg)}}
+#bubble{position:absolute;top:10px;z-index:2;background:#fff;color:#17132b;padding:10px 18px;border-radius:20px;font-weight:700;font-size:14px;opacity:0;transition:opacity .3s;max-width:85%;text-align:center;pointer-events:none}
+.float{position:absolute;font-size:30px;animation:up 1.1s forwards;pointer-events:none}
+@keyframes up{to{transform:translateY(-150px);opacity:0}}
+nav{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin:10px;padding:12px;border-radius:28px}
+nav button{background:none;border:0;color:#fff;font:600 11px inherit;font-family:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px}
+nav i{width:50px;height:50px;border-radius:18px;display:grid;place-items:center;background:linear-gradient(135deg,var(--a),var(--b));box-shadow:0 6px 18px -4px var(--a);transition:transform .15s}
+nav button:active i{transform:scale(.9)}
+nav svg{width:25px;height:25px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.screen{position:absolute;inset:0;background:#0d0a1ff2;display:none;flex-direction:column;align-items:center;z-index:5}
+.screen.open{display:flex}
+.screen h2{margin:20px 0 8px}
+#field{flex:1;width:100%;position:relative;overflow:hidden;touch-action:none}
+#basket{position:absolute;bottom:10px;left:50%;font-size:52px;transform:translateX(-50%)}
+.drop{position:absolute;font-size:34px;transform:translateX(-50%)}
+.list{width:100%;padding:8px 16px;display:grid;grid-template-columns:1fr 1fr;gap:10px;overflow-y:auto;align-content:start}
+.list h3{grid-column:1/-1;font-size:13px;opacity:.6;margin-top:6px}
+.list button,.screen>button{background:#ffffff14;border:1px solid #ffffff26;color:#fff;border-radius:16px;padding:14px 8px;font-family:inherit;font-weight:700;font-size:13px;cursor:pointer}
+.list button.on{border-color:#ff5ca8;background:#ff5ca833}
+.sw{display:block;width:34px;height:34px;border-radius:50%;margin:0 auto 8px}
+.screen>button{margin:14px;padding:12px 36px}
+</style></head><body>
+<div id="game"><svg id="room" viewBox="0 0 430 800" preserveAspectRatio="xMidYMid slice">
+<defs><linearGradient id="wall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" id="w1" stop-color="#1b1440"/><stop offset="1" id="w2" stop-color="#5b2a78"/></linearGradient>
+<radialGradient id="glow"><stop offset="0" stop-color="#ff5ca8" stop-opacity=".55"/><stop offset="1" stop-color="#ff5ca8" stop-opacity="0"/></radialGradient></defs>
+<rect width="430" height="800" fill="url(#wall)"/>
+<rect x="40" y="170" width="150" height="190" rx="75" fill="#0c0a24" stroke="#8f7bff" stroke-width="5"/>
+<circle cx="140" cy="220" r="20" fill="#fff1c4"/><g fill="#ffd66b" opacity=".8"><path d="M45 330h25v-45h30v30h22v-60h32v50h31v45H45z" fill="#2a2160"/><circle cx="62" cy="305" r="2"/><circle cx="135" cy="275" r="2"/><circle cx="145" cy="292" r="2"/><circle cx="85" cy="320" r="2"/></g>
+<g fill="none" stroke="#42e8e0" stroke-width="4" stroke-linecap="round"><path d="M300 200l12 26 28 3-21 19 6 28-25-15-25 15 6-28-21-19 28-3z"/></g>
+<path d="M265 340h130" stroke="#ff5ca8" stroke-width="6" stroke-linecap="round"/><rect x="285" y="305" width="14" height="34" fill="#42e8e0"/><rect x="303" y="312" width="14" height="27" fill="#ffd66b"/><circle cx="360" cy="320" r="18" fill="#8f7bff"/>
+<rect y="600" width="430" height="200" fill="#1a1035"/><path d="M0 600h430" stroke="#ff5ca8" stroke-width="3" opacity=".7"/>
+<ellipse cx="215" cy="640" rx="200" ry="65" fill="url(#glow)"/></svg>
+<header><div class="pill glass">Aru · <span id="level">1</span> <span data-t="lvl"></span></div><div class="pill glass">● <span id="coins">0</span></div><button id="lang" class="glass"></button></header>
+<div id="bars"></div><div id="stage"><div id="bubble"></div><svg id="pet" viewBox="0 0 300 450" preserveAspectRatio="xMidYMax meet" aria-label="Aru">
+<defs><linearGradient id="fur" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffa055"/><stop offset="1" stop-color="#e8652c"/></linearGradient></defs>
+<ellipse cx="150" cy="438" rx="85" ry="11" fill="#000" opacity=".35"/>
+<g id="all"><g id="tail"><path d="M180 300C270 330 300 240 262 175C258 240 225 262 178 262Z" fill="url(#fur)"/><path d="M262 175C285 200 290 225 283 245C268 232 260 208 262 175Z" fill="#fff4e8"/></g>
+<g id="body">
+<path d="M112 290H188L184 415H158L150 325L142 415H116Z" fill="#2c3766"/>
+<path d="M108 412h36v20q-26 8-46 0q0-16 10-20zM156 412h36q10 4 10 20q-20 8-46 0z" fill="#fff"/><path d="M99 429q22 7 45 0M156 429q23 7 45 0" stroke="#ff5ca8" stroke-width="4" fill="none"/>
+<path class="top" d="M118 190Q150 178 182 190Q202 200 206 232L214 292L192 297L181 242L188 305Q150 316 112 305L119 242L108 297L86 292L94 232Q98 200 118 190Z"/>
+<circle cx="97" cy="302" r="10" fill="#e8652c"/><circle cx="203" cy="302" r="10" fill="#e8652c"/>
+<path d="M126 268h48l8 26h-64z" fill="#000" opacity=".18"/><path d="M140 196v34M160 196v34" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+<path d="M89 90L78 14L138 58ZM211 90L222 14L162 58Z" fill="url(#fur)"/><path d="M94 68L89 32L120 56ZM206 68L211 32L180 56Z" fill="#4a2338"/>
+<path d="M150 46C205 46 228 90 226 122L244 146L218 148C208 178 180 194 150 196C120 194 92 178 82 148L56 146L74 122C72 90 95 46 150 46Z" fill="url(#fur)"/>
+<path d="M82 147Q118 130 150 165Q182 130 218 147Q200 190 150 196Q100 190 82 147Z" fill="#fff4e8"/>
+<path d="M98 72Q130 30 196 58Q170 64 164 88Q150 66 98 72Z" fill="#c2417c"/>
+<g id="eyesOpen"><path d="M97 122q18-20 40 0q-18 17-40 0zM163 122q22-20 40 0q-22 17-40 0z" fill="#fff"/><circle cx="118" cy="121" r="10" fill="#1f8f8a"/><circle cx="182" cy="121" r="10" fill="#1f8f8a"/><g fill="#160b14"><circle cx="118" cy="121" r="5"/><circle cx="182" cy="121" r="5"/></g><g fill="#fff"><circle cx="122" cy="117" r="3"/><circle cx="186" cy="117" r="3"/></g><path d="M94 122q20-25 45-1M206 122q-20-25-45-1" stroke="#2a1220" stroke-width="4" fill="none" stroke-linecap="round"/></g>
+<path id="eyesShut" d="M99 122q18 13 37 0M164 122q19 13 37 0" stroke="#2a1220" stroke-width="4" fill="none" stroke-linecap="round" display="none"/>
+<path d="M141 154q9-6 18 0q-4 9-9 9t-9-9z" fill="#2a1220"/>
+<path id="mouth" fill="none" stroke="#8c2f4d" stroke-width="4" stroke-linecap="round"/>
+<g fill="#ff5c7a" opacity=".3"><ellipse cx="98" cy="148" rx="11" ry="6"/><ellipse cx="202" cy="148" rx="11" ry="6"/></g>
+<g id="dirt" fill="#5d4330" opacity="0"><circle cx="100" cy="100" r="8"/><circle cx="196" cy="170" r="9"/><circle cx="130" cy="260" r="10"/><circle cx="172" cy="370" r="8"/></g>
+<g id="acc"></g></g></g></svg></div>
+<nav class="glass"><button id="bFeed"><i style="--a:#ff7a59;--b:#ffb347"><svg viewBox="0 0 24 24"><path d="M7 3v7a2 2 0 004 0V3M9 12v9M17 21V3c-3 2-3 8 0 10"/></svg></i><span data-t="bFeed"></span></button><button id="bWash"><i style="--a:#27b8ff;--b:#42e8e0"><svg viewBox="0 0 24 24"><path d="M12 3s6 7 6 11a6 6 0 01-12 0c0-4 6-11 6-11z"/></svg></i><span data-t="bWash"></span></button><button id="bSleep"><i style="--a:#6b5bff;--b:#a78bfa"><svg viewBox="0 0 24 24"><path d="M20 14A8 8 0 1110 4a7 7 0 0010 10z"/></svg></i><span data-t="bSleep"></span></button><button id="bPlay"><i style="--a:#22c58b;--b:#8ee55c"><svg viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="11" rx="5"/><path d="M8 10v5M5.500 12.500h5M16 11h0M18 14h0"/></svg></i><span data-t="bPlay"></span></button><button id="bTalk"><i style="--a:#ff4f8b;--b:#ff8fab"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg></i><span data-t="bTalk"></span></button><button id="bDance"><i style="--a:#d649ff;--b:#ff5ca8"><svg viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg></i><span data-t="bDance"></span></button><button id="bShop"><i style="--a:#f5a524;--b:#ffd66b"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1 13H6zM9 8a3 3 0 016 0"/></svg></i><span data-t="bShop"></span></button><button id="bInfo"><i style="--a:#64748b;--b:#94a3b8"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7h0"/></svg></i><span data-t="bInfo"></span></button></nav>
+<div class="screen" id="mini"><h2 data-t="catch"></h2><div><span data-t="score"></span>: <b id="score">0</b> · <span data-t="time"></span>: <b id="time">20</b></div><div id="field"><div id="basket">🧺</div></div><button id="bExit" data-t="exit"></button></div>
+<div class="screen" id="shop"><h2 data-t="bShop"></h2><div class="list" id="items"></div><button id="bClose" data-t="close"></button></div>
+<div class="screen" id="info"><h2 data-t="bInfo"></h2><p data-t="help" style="padding:20px;line-height:1.7;white-space:pre-line"></p><button id="bBack" data-t="close"></button></div>
+</div>
+<script>
+const $ = id => document.getElementById(id);
+const KEY = 'aru-save';
+const T={
+kk:{lvl:'деңгей',food:'Тоқтық',fun:'Көңіл',clean:'Тазалық',energy:'Қуат',bFeed:'Тамақ',bWash:'Душ',bSleep:'Ұйқы',wake:'Ояту',bPlay:'Ойын',bTalk:'Сөйлесу',bDance:'Би',bShop:'Дүкен',bInfo:'Көмек',
+catch:'Алма жина',score:'Ұпай',time:'Уақыт',exit:'Шығу',close:'Жабу',help:'Арудың көңіл-күйін қадағала.\nОйын мен тамақтандыру тиын әкеледі.\nТиынға киім мен әшекей сатып ал.\nСөйлесу: 3 секунд сөйле, ол қайталайды.',
+hello:'Сәлем! Мен Арумын',asleep:'Тсс... ұйықтап жатырмын',full:'Рахмет, қазір керек емес',yum:'Өте дәмді!',fresh:'Сергіп қалдым!',night:'Қайырлы түн',morning:'Қайырлы таң',words:['Сәлем!','Бүгін күнің қалай өтті?','Сенімен көңілді','Стилім ұнай ма?'],
+listen:'Тыңдап тұрмын...',again:'Естімей қалдым, тағы айтшы',mic:'Микрофонға рұқсат керек',tired:'Шаршадым, демалайыншы',great:'Керемет!',dance:'Билейік!',rested:'Ұйқым қанды!',hungry:'Қарным ашты',dirty:'Душқа түскім келеді',sleepy:'Ұйқым келді',bored:'Ойнайықшы!',nocoin:'Тиын жетпейді',worn:'Таңдалған',wear:'Кию',tops:'Киім',accs:'Әшекей'},
+ru:{lvl:'уровень',food:'Сытость',fun:'Настрой',clean:'Чистота',energy:'Энергия',bFeed:'Еда',bWash:'Душ',bSleep:'Сон',wake:'Разбудить',bPlay:'Игра',bTalk:'Говорить',bDance:'Танец',bShop:'Магазин',bInfo:'Помощь',
+catch:'Лови яблоки',score:'Очки',time:'Время',exit:'Выйти',close:'Закрыть',help:'Следи за настроением Ару.\nИгры и забота приносят монеты.\nНа монеты покупай одежду и аксессуары.\nГоворить: скажи что-нибудь за 3 секунды, она повторит.',
+hello:'Привет! Я Ару',asleep:'Тсс... я сплю',full:'Спасибо, сейчас не нужно',yum:'Очень вкусно!',fresh:'Как свежо!',night:'Спокойной ночи',morning:'Доброе утро',words:['Привет!','Как прошёл твой день?','С тобой весело','Как тебе мой стиль?'],
+listen:'Слушаю...',again:'Не расслышала, повтори',mic:'Нужен доступ к микрофону',tired:'Я устала, дай отдохнуть',great:'Отлично!',dance:'Потанцуем!',rested:'Я выспалась!',hungry:'Я проголодалась',dirty:'Хочу в душ',sleepy:'Хочется спать',bored:'Давай поиграем!',nocoin:'Не хватает монет',worn:'Выбрано',wear:'Надеть',tops:'Одежда',accs:'Аксессуары'}};
+let lang='kk';try{lang=localStorage.getItem('aru-lang')||'kk'}catch(e){}
+const t=k=>T[lang][k];
+const TOPS=[['#ff4f8b',0],['#7c5cff',40],['#16b8a6',60],['#1c1c28',90],['#f4f4f8',120]];
+const ACCS={none:['',0,'—','—'],
+glasses:['<g fill="#160b1488" stroke="#ffd66b" stroke-width="3"><rect x="94" y="108" width="46" height="28" rx="12"/><rect x="160" y="108" width="46" height="28" rx="12"/><path d="M140 118h20" fill="none"/></g>',50,'Көзілдірік','Очки'],
+phones:['<path d="M80 122C72 20 228 20 220 122" fill="none" stroke="#42e8e0" stroke-width="9"/><g fill="#42e8e0"><rect x="66" y="105" width="24" height="42" rx="10"/><rect x="210" y="105" width="24" height="42" rx="10"/></g>',90,'Құлаққап','Наушники'],
+chain:['<path d="M122 194q28 46 56 0" fill="none" stroke="#ffd66b" stroke-width="5"/><circle cx="150" cy="218" r="8" fill="#ffd66b"/>',70,'Алқа','Цепочка'],
+crown:['<path d="M122 56l-6-38 20 17 14-24 14 24 20-17-6 38z" fill="#ffd66b"/>',200,'Тәж','Корона']};
+const STATS=['food','fun','clean','energy'];
+
+let s = { food: 70, fun: 70, clean: 70, energy: 70, coins: 20, xp: 0, acc: 'none', top: '#ff4f8b', owned: ['none', '#ff4f8b'], sleeping: false, at: Date.now() };
+try { Object.assign(s, JSON.parse(localStorage.getItem(KEY)) || {}); } catch (e) {}
+
+const clamp = v => Math.max(0, Math.min(100, v));
+
+function tick(seconds) {
+  s.food = clamp(s.food - seconds * 0.25);
+  s.fun = clamp(s.fun - seconds * 0.2);
+  s.clean = clamp(s.clean - seconds * 0.15);
+  s.energy = clamp(s.energy + seconds * (s.sleeping ? 2.5 : -0.12));
+}
+// Ойын жабық тұрғанда уақыт баяу өтеді (ең көбі 5 минуттық шығын)
+tick(Math.min((Date.now() - s.at) / 1000, 300));
+
+$('bars').innerHTML=STATS.map(k=>`<div class="bar glass"><span data-t="${k}"></span><div class="track"><div class="fill" id="f-${k}"></div></div></div>`).join('');
+
+function render() {
+  for (const k of STATS) {
+    const f = $('f-' + k);
+    f.style.width = s[k] + '%';
+    f.style.background = s[k] < 30 ? '#ff4f6d' : s[k] < 60 ? '#f5a524' : '#42e8a0';
+  }
+  $('coins').textContent = s.coins;
+  $('level').textContent = 1 + Math.floor(s.xp / 100);
+  $('game').classList.toggle('night', s.sleeping);
+  document.querySelector('[data-t=bSleep]').textContent = t(s.sleeping ? 'wake' : 'bSleep');
+  $('eyesOpen').setAttribute('display', s.sleeping ? 'none' : 'inline');
+  $('eyesShut').setAttribute('display', s.sleeping ? 'inline' : 'none');
+  const sad = !s.sleeping && Math.min(s.food, s.fun, s.clean, s.energy) < 30;
+  $('mouth').setAttribute('d', sad ? 'M136 180 Q150 170 164 180' : 'M134 173 Q150 187 166 173');
+  $('dirt').setAttribute('opacity', s.clean < 50 ? (50 - s.clean) / 50 : 0);
+  $('acc').innerHTML = ACCS[s.acc][0];
+  document.querySelector('.top').setAttribute('fill', s.top);
+  s.at = Date.now();
+  try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) {}
+}
+
+let bubbleTimer;
+function say(text) {
+  $('bubble').textContent = text;
+  $('bubble').style.opacity = 1;
+  clearTimeout(bubbleTimer);
+  bubbleTimer = setTimeout(() => $('bubble').style.opacity = 0, 2500);
+}
+
+let ctx;
+function audio() {
+  ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
+  ctx.resume();
+  return ctx;
+}
+function beep(freq, len = 0.15) {
+  try {
+    const a = audio(), o = a.createOscillator(), g = a.createGain();
+    o.frequency.value = freq;
+    g.gain.setValueAtTime(0.15, a.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, a.currentTime + len);
+    o.connect(g).connect(a.destination);
+    o.start(); o.stop(a.currentTime + len);
+  } catch (e) {}
+}
+
+function effect(emoji) {
+  for (let i = 0; i < 5; i++) {
+    const d = document.createElement('div');
+    d.className = 'float';
+    d.textContent = emoji;
+    d.style.left = 15 + Math.random() * 65 + '%';
+    d.style.bottom = 20 + Math.random() * 30 + '%';
+    $('stage').appendChild(d);
+    setTimeout(() => d.remove(), 1100);
+  }
+  const p = $('pet');
+  p.classList.remove('jump'); p.getBoundingClientRect(); p.classList.add('jump');
+}
+
+function awake() {
+  if (s.sleeping) { say(t('asleep')); return false; }
+  return true;
+}
+
+function act(stat, amount, emoji, text, sound) {
+  if (!awake()) return;
+  if (s[stat] > 95) return say(t('full'));
+  s[stat] = clamp(s[stat] + amount);
+  s.xp += 5; s.coins += 2;
+  effect(emoji); say(text); beep(sound); render();
+}
+
+$('bFeed').onclick = () => act('food', 20, ['🍎', '🍓', '🥕', '🍪'][Math.floor(Math.random() * 4)], t('yum'), 520);
+$('bWash').onclick = () => act('clean', 30, '🫧', t('fresh'), 700);
+$('bSleep').onclick = () => {
+  s.sleeping = !s.sleeping;
+  say(t(s.sleeping ? 'night' : 'morning'));
+  beep(s.sleeping ? 260 : 600, 0.4); render();
+};
+$('pet').onclick = () => {
+  if (!awake()) return;
+  s.fun = clamp(s.fun + 3);
+  const words = t('words');
+  say(words[Math.floor(Math.random() * words.length)]);
+  effect('💖'); beep(800); render();
+};
+
+// Дауысты қайталау: 3 секунд жазып, жіңішке дауыспен ойнатады
+let recording = false;
+$('bTalk').onclick = async () => {
+  if (!awake() || recording) return;
+  recording = true;
+  try {
+    const a = audio();
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    const rec = new MediaRecorder(stream), chunks = [];
+    rec.ondataavailable = e => chunks.push(e.data);
+    rec.onstop = async () => {
+      stream.getTracks().forEach(t => t.stop());
+      try {
+        const data = await new Blob(chunks, { type: rec.mimeType }).arrayBuffer();
+        const src = a.createBufferSource();
+        src.buffer = await a.decodeAudioData(data);
+        src.playbackRate.value = 1.5;
+        src.connect(a.destination);
+        src.start();
+        s.fun = clamp(s.fun + 10); s.xp += 5; effect('🎵'); render();
+      } catch (e) { say(t('again')); }
+      recording = false;
+    };
+    rec.start();
+    say(t('listen'));
+    setTimeout(() => rec.stop(), 3000);
+  } catch (e) {
+    recording = false;
+    say(t('mic'));
+  }
+};
+
+// Мини-ойын
+let loop, drops = [], score, left, bx;
+$('bPlay').onclick = () => {
+  if (!awake()) return;
+  if (s.energy < 15) return say(t('tired'));
+  $('mini').classList.add('open');
+  score = 0; left = 20; bx = 50; drops = [];
+  $('score').textContent = 0; $('time').textContent = 20; $('basket').style.left = '50%';
+  let frame = 0;
+  loop = setInterval(() => {
+    frame++;
+    const h = $('field').clientHeight;
+    if (frame % 20 === 0) {
+      const el = document.createElement('div');
+      const bad = Math.random() < 0.25;
+      el.className = 'drop';
+      el.textContent = bad ? '🪨' : '🍎';
+      const d = { el, bad, x: 10 + Math.random() * 80, y: -40 };
+      el.style.left = d.x + '%'; el.style.top = '-40px';
+      $('field').appendChild(el);
+      drops.push(d);
+    }
+    drops = drops.filter(d => {
+      d.y += 5;
+      d.el.style.top = d.y + 'px';
+      if (d.y > h - 80 && d.y < h - 30 && Math.abs(d.x - bx) < 12) {
+        score = Math.max(0, score + (d.bad ? -3 : 1));
+        $('score').textContent = score;
+        beep(d.bad ? 150 : 900, 0.1);
+        d.el.remove(); return false;
+      }
+      if (d.y > h) { d.el.remove(); return false; }
+      return true;
+    });
+    if (frame % 33 === 0) {
+      $('time').textContent = --left;
+      if (left <= 0) endGame(true);
+    }
+  }, 30);
+};
+function endGame(finished) {
+  clearInterval(loop);
+  drops.forEach(d => d.el.remove());
+  $('mini').classList.remove('open');
+  if (!finished && score === 0) return;
+  s.coins += score * 2; s.xp += score * 2;
+  s.fun = clamp(s.fun + 15 + score); s.energy = clamp(s.energy - 10);
+  say(`${t('great')} +${score * 2}`); render();
+}
+function move(x) {
+  const r = $('field').getBoundingClientRect();
+  bx = Math.max(8, Math.min(92, (x - r.left) / r.width * 100));
+  $('basket').style.left = bx + '%';
+}
+$('field').onpointerdown = $('field').onpointermove = e => move(e.clientX);
+document.addEventListener('keydown', e => {
+  if (!$('mini').classList.contains('open')) return;
+  const r = $('field').getBoundingClientRect();
+  if (e.key === 'ArrowLeft') move(r.left + r.width * (bx - 6) / 100);
+  if (e.key === 'ArrowRight') move(r.left + r.width * (bx + 6) / 100);
+});
+$('bExit').onclick = () => endGame(false);
+
+// shop
+function shop(){
+  const box=$('items'); box.innerHTML='';
+  const add=(key,id,price,html)=>{
+    const b=document.createElement('button'),have=s.owned.includes(id),on=s[key]===id;
+    b.className=on?'on':''; b.innerHTML=html+`<br>${on?t('worn'):have?t('wear'):price+' ●'}`;
+    b.onclick=()=>{ if(!have){ if(s.coins<price){b.textContent=t('nocoin');return setTimeout(shop,900)} s.coins-=price;s.owned.push(id)}
+      s[key]=id;beep(1000);render();shop() };
+    box.appendChild(b);
+  };
+  const title=k=>box.insertAdjacentHTML('beforeend',`<h3>${t(k)}</h3>`);
+  title('tops'); TOPS.forEach(([c,p])=>add('top',c,p,`<span class="sw" style="background:${c}"></span>`));
+  title('accs'); Object.entries(ACCS).forEach(([id,a])=>add('acc',id,a[1],a[lang==='kk'?2:3]));
+}
+$('bShop').onclick = () => { shop(); $('shop').classList.add('open'); };
+$('bClose').onclick = () => $('shop').classList.remove('open');
+
+setInterval(() => {
+  if (!$('mini').classList.contains('open')) tick(1);
+  if (s.sleeping && s.energy >= 100) { s.sleeping = false; say(t('rested')); }
+  render();
+}, 1000);
+setInterval(() => {
+  if (s.sleeping) return say('Z z z...');
+  if (s.food < 30) say(t('hungry'));
+  else if (s.clean < 30) say(t('dirty'));
+  else if (s.energy < 30) say(t('sleepy'));
+  else if (s.fun < 30) say(t('bored'));
+}, 7000);
+
+
+function translate(){
+  document.documentElement.lang=lang;
+  document.querySelectorAll('[data-t]').forEach(e=>e.textContent=t(e.dataset.t));
+  $('lang').textContent=lang==='kk'?'ҚАЗ':'РУС';
+}
+$('lang').onclick=()=>{lang=lang==='kk'?'ru':'kk';try{localStorage.setItem('aru-lang',lang)}catch(e){} translate();render();say(t('hello'))};
+$('bInfo').onclick=()=>$('info').classList.add('open');
+$('bBack').onclick=()=>$('info').classList.remove('open');
+$('bDance').onclick=()=>{
+  if(!awake())return;
+  if(s.energy<15)return say(t('tired'));
+  const p=$('pet'); p.classList.remove('jump','dance'); p.getBoundingClientRect(); p.classList.add('dance');
+  [523,659,784,659,880,784,659,1047].forEach((f,i)=>setTimeout(()=>beep(f,.25),i*300));
+  s.fun=clamp(s.fun+15);s.energy=clamp(s.energy-6);s.xp+=5;s.coins+=3;say(t('dance'));render();
+  setTimeout(()=>p.classList.remove('dance'),4800);
+};
+translate();
+render();
+say(t('hello'));
+</script>
+</body></html>
